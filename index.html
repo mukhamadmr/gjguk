@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran Sejarah - Masa Perundagian</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/1.4.8/Tone.js"></script>
+
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* 16:9 Container */
+        .app-container {
+            width: 100%;
+            max-width: 1280px;
+            aspect-ratio: 16 / 9;
+            background-color: #f8f5f0;
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Fade transitions */
+        .fade-enter {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        .fade-enter-active {
+            opacity: 1;
+            transform: scale(1);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+        }
+        .fade-exit {
+            opacity: 1;
+        }
+        .fade-exit-active {
+            opacity: 0;
+            transition: opacity 0.3s ease-in;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Custom Scrollbar for content areas */
+        .scrollable-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scrollable-content::-webkit-scrollbar-track {
+            background: #e2e8f0; 
+            border-radius: 4px;
+        }
+        .scrollable-content::-webkit-scrollbar-thumb {
+            background: #8c6b5d; 
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" id="app">
+
+        <!-- ==================== SPLASH SCREEN ==================== -->
+        <div id="splash-screen" class="screen active relative">
+            <!-- Background Image -->
+            <img src="https://images.unsplash.com/photo-1544250262-4217150fb5d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" 
+                 alt="Background Sejarah" 
+                 class="absolute inset-0 w-full h-full object-cover brightness-50 z-0">
+            
+            <!-- Overlay Content -->
+            <div class="relative z-10 flex flex-col items-center justify-center h-full text-white text-center p-8 bg-black/40">
+                <h1 class="text-5xl md:text-6xl font-bold mb-4 drop-shadow-lg text-amber-500">Masa Perundagian</h1>
+                <p class="text-xl md:text-2xl mb-2 drop-shadow-md">Sejarah SMA Fase E</p>
+                <p class="text-sm md:text-lg mb-12 text-gray-300">Penyusun: Mukhamad Makhruf, S.Pd, M.Mum, M.Bg</p>
+
+                <!-- Loading Area -->
+                <div id="loading-container" class="w-64 max-w-full flex flex-col items-center">
+                    <div class="w-full bg-gray-700 rounded-full h-3 mb-2 overflow-hidden border border-gray-600">
+                        <div id="loading-bar" class="bg-amber-500 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <p id="loading-text" class="text-sm font-semibold tracking-wider">Memuat... 0%</p>
+                </div>
+
+                <!-- Start Button (Hidden initially) -->
+                <button id="btn-mulai" class="hidden mt-6 px-10 py-4 bg-gradient-to-r from-amber-600 to-amber-800 hover:from-amber-500 hover:to-amber-700 text-white font-bold rounded-full shadow-lg transform transition hover:scale-105 active:scale-95 flex items-center gap-3 text-xl ring-4 ring-amber-900/50">
+                    <i class="fas fa-play"></i> MULAI BELAJAR
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== MAIN APPLICATION ==================== -->
+        <div id="main-app" class="screen bg-[#f4eee1]">
+            
+            <!-- Header Navigation -->
+            <header class="bg-[#3b2f2f] text-[#f4eee1] shadow-md p-4 flex justify-between items-center z-20">
+                <div>
+                    <h2 class="text-2xl font-bold text-amber-500">Sejarah Fase E</h2>
+                    <p class="text-xs text-gray-300">Oleh: Mukhamad Makhruf, S.Pd, M.Mum, M.Bg</p>
+                </div>
+                <nav class="flex gap-2">
+                    <button onclick="navigate('tujuan')" id="nav-tujuan" class="nav-btn px-4 py-2 rounded-lg bg-amber-700/50 hover:bg-amber-600 transition text-sm font-semibold flex items-center gap-2"><i class="fas fa-bullseye"></i> Tujuan</button>
+                    <button onclick="navigate('materi')" id="nav-materi" class="nav-btn px-4 py-2 rounded-lg hover:bg-amber-600/50 transition text-sm font-semibold flex items-center gap-2"><i class="fas fa-book"></i> Materi</button>
+                    <button onclick="navigate('bukti')" id="nav-bukti" class="nav-btn px-4 py-2 rounded-lg hover:bg-amber-600/50 transition text-sm font-semibold flex items-center gap-2"><i class="fas fa-images"></i> Bukti Sejarah</button>
+                    <button onclick="navigate('tokoh')" id="nav-tokoh" class="nav-btn px-4 py-2 rounded-lg hover:bg-amber-600/50 transition text-sm font-semibold flex items-center gap-2"><i class="fas fa-user-astronaut"></i> Tokoh & Lokasi</button>
+                </nav>
+            </header>
+
+            <!-- Content Area -->
+            <main class="flex-grow relative overflow-hidden p-8">
+                
+                <!-- 1. Tujuan Pembelajaran -->
+                <div id="content-tujuan" class="content-section h-full flex flex-col justify-center items-center text-center fade-enter-active">
+                    <div class="bg-white p-12 rounded-2xl shadow-xl max-w-3xl border-t-8 border-amber-600">
+                        <div class="text-amber-600 text-6xl mb-6"><i class="fas fa-bullseye"></i></div>
+                        <h2 class="text-4xl font-bold text-[#3b2f2f] mb-8">Tujuan Pembelajaran</h2>
+                        <div class="text-2xl text-gray-700 leading-relaxed font-medium bg-amber-50 p-6 rounded-lg border border-amber-200">
+                            1. Peserta didik dapat memahami berbagai kebudayaan pada masa perundagian di Nusantara.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Uraian Materi -->
+                <div id="content-materi" class="content-section h-full hidden flex-col">
+                    <h2 class="text-4xl font-bold text-[#3b2f2f] mb-6 border-b-4 border-amber-600 pb-2 inline-block">Uraian Materi: Masa Perundagian</h2>
+                    <div class="scrollable-content flex-grow overflow-y-auto bg-white p-8 rounded-xl shadow-lg text-lg text-gray-700 leading-relaxed">
+                        <div class="flex gap-8 items-start">
+                            <div class="flex-1">
+                                <p class="mb-4"><strong class="text-amber-800 text-xl">Masa Perundagian</strong> merupakan periode akhir dari masa prasejarah di Indonesia. Kata "perundagian" berasal dari bahasa Bali <em>"undagi"</em>, yang berarti seseorang atau sekelompok orang yang memiliki kepandaian atau keterampilan jenis usaha tertentu, seperti membuat gerabah, perhiasan, kayu, dan terutama logam.</p>
+                                
+                                <h3 class="text-2xl font-bold text-[#3b2f2f] mt-6 mb-3">Ciri-Ciri Utama:</h3>
+                                <ul class="space-y-3 list-none pl-0">
+                                    <li class="flex items-start gap-3"><i class="fas fa-check-circle text-amber-600 mt-1"></i> <span><strong>Teknologi Peleburan Logam:</strong> Masyarakat sudah mengenal teknik mencetak dan melebur logam (tembaga, perunggu, dan besi).</span></li>
+                                    <li class="flex items-start gap-3"><i class="fas fa-check-circle text-amber-600 mt-1"></i> <span><strong>Sistem Sosial:</strong> Masyarakat sudah menetap (sedenter) dalam perkampungan besar dengan struktur sosial yang lebih kompleks dan teratur. Terdapat pembagian kerja yang jelas.</span></li>
+                                    <li class="flex items-start gap-3"><i class="fas fa-check-circle text-amber-600 mt-1"></i> <span><strong>Kepercayaan:</strong> Berkembangnya sistem kepercayaan animisme (pemujaan roh nenek moyang) dan dinamisme yang diiringi dengan ritual menggunakan artefak logam.</span></li>
+                                    <li class="flex items-start gap-3"><i class="fas fa-check-circle text-amber-600 mt-1"></i> <span><strong>Ekonomi:</strong> Pertanian sudah maju (bersawah), dan perdagangan antar pulau mulai berkembang menggunakan sistem barter benda-benda berharga (seperti nekara).</span></li>
+                                </ul>
+                            </div>
+                            <div class="w-1/3">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/4/40/MET_DP221496.jpg" alt="Ilustrasi Undagi" class="w-full rounded-xl shadow-md border-4 border-[#e5d8be]">
+                                <p class="text-sm text-center mt-2 italic text-gray-500">Kemampuan mengolah logam menandai revolusi peradaban.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Gambar Bukti Sejarah -->
+                <div id="content-bukti" class="content-section h-full hidden flex-col">
+                    <h2 class="text-4xl font-bold text-[#3b2f2f] mb-6 border-b-4 border-amber-600 pb-2 inline-block">Bukti Sejarah</h2>
+                    <div class="scrollable-content flex-grow overflow-y-auto">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6">
+                            
+                            <!-- Item 1 -->
+                            <div class="bg-white rounded-xl shadow-md overflow-hidden flex border border-gray-200">
+                                <div class="w-2/5 bg-gray-200">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/3/33/COLLECTIE_TROPENMUSEUM_Zandlopervormige_keteltrom_TMnr_5977-9.jpg" alt="Moko" class="w-full h-full object-cover">
+                                </div>
+                                <div class="w-3/5 p-5">
+                                    <h3 class="text-xl font-bold text-amber-800 mb-2">Moko</h3>
+                                    <p class="text-sm text-gray-600 mb-2">Benda sejenis nekara namun ukurannya lebih kecil dan ramping.</p>
+                                    <span class="inline-block bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded font-semibold">Fungsi: Mas kawin / Status Sosial</span>
+                                </div>
+                            </div>
+
+                            <!-- Item 2 -->
+                            <div class="bg-white rounded-xl shadow-md overflow-hidden flex border border-gray-200">
+                                <div class="w-2/5 bg-gray-200">
+                                    <img src="https://img.truvvle.com/?src=aHR0cHM6Ly9pbWcudHJhdmVsZmVlZC5pby9wdXR1MzAwJTJGMjAxOTEwMTFUMDc0NTAwNjk1Wi1JTUdfMjY2Mi5qcGc&width=2000" alt="Nekara" class="w-full h-full object-cover">
+                                </div>
+                                <div class="w-3/5 p-5">
+                                    <h3 class="text-xl font-bold text-amber-800 mb-2">Nekara Perunggu</h3>
+                                    <p class="text-sm text-gray-600 mb-2">Tambur besar berbentuk seperti dandang terbalik, dihiasi motif flora/fauna.</p>
+                                    <span class="inline-block bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded font-semibold">Fungsi: Upacara memanggil hujan</span>
+                                </div>
+                            </div>
+
+                            <!-- Item 3 -->
+                            <div class="bg-white rounded-xl shadow-md overflow-hidden flex border border-gray-200">
+                                <div class="w-2/5 bg-gray-200 p-2 flex items-center justify-center">
+                                    <img src="https://i.ytimg.com/vi/dJcpbLyFezY/hq720.jpg" alt="Candrasa" class="max-w-full max-h-full object-contain mix-blend-multiply rounded">
+                                </div>
+                                <div class="w-3/5 p-5">
+                                    <h3 class="text-xl font-bold text-amber-800 mb-2">Candrasa</h3>
+                                    <p class="text-sm text-gray-600 mb-2">Kapak perunggu yang bentuknya indah dan salah satu sisinya panjang membelah.</p>
+                                    <span class="inline-block bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded font-semibold">Fungsi: Simbol kebesaran & upacara</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Item 4 -->
+                            <div class="bg-white rounded-xl shadow-md overflow-hidden flex border border-gray-200">
+                                <div class="w-2/5 bg-gray-200 p-2 flex items-center justify-center">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b1/Tiga_Arca_Perunggu.jpg" alt="Arca Perunggu" class="max-w-full max-h-full object-contain rounded">
+                                </div>
+                                <div class="w-3/5 p-5">
+                                    <h3 class="text-xl font-bold text-amber-800 mb-2">Arca Perunggu</h3>
+                                    <p class="text-sm text-gray-600 mb-2">Patung kecil berbentuk manusia (menari/berkuda) atau binatang. Memiliki cincin di atasnya.</p>
+                                    <span class="inline-block bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded font-semibold">Fungsi: Bandul kalung / azimat</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Tokoh Penemu & Lokasinya -->
+                <div id="content-tokoh" class="content-section h-full hidden flex-col">
+                    <h2 class="text-4xl font-bold text-[#3b2f2f] mb-6 border-b-4 border-amber-600 pb-2 inline-block">Tokoh & Lokasi Penemuan</h2>
+                    
+                    <div class="flex gap-6 h-full pb-4">
+                        <!-- Tokoh -->
+                        <div class="flex-1 bg-white p-6 rounded-xl shadow-md border-l-8 border-[#8c5a35] flex flex-col">
+                            <div class="text-center mb-4">
+                                <div class="w-24 h-24 mx-auto bg-gray-200 rounded-full flex items-center justify-center text-4xl text-gray-500 mb-2">
+                                    <i class="fas fa-user-tie"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold text-[#3b2f2f]">Prof. R.P. Soejono</h3>
+                                <p class="text-amber-700 font-semibold">Bapak Prasejarah Indonesia</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg flex-grow">
+                                <p class="text-gray-700 text-sm leading-relaxed mb-3">
+                                    Beliau adalah arkeolog terkemuka yang banyak melakukan penelitian sistematis mengenai kebudayaan prasejarah di Indonesia, termasuk masa perundagian.
+                                </p>
+                                <p class="text-gray-700 text-sm leading-relaxed">
+                                    <strong>Penemuan Penting:</strong> Memimpin ekskavasi di situs Gilimanuk, Bali, yang mengungkap banyak artefak perunggu, gerabah, dan sistem penguburan masa perundagian.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Lokasi -->
+                        <div class="flex-[1.5] grid grid-rows-2 gap-4">
+                            <div class="bg-white p-5 rounded-xl shadow-md flex items-center gap-4">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/c/c8/Situs_Megalitikum_Gunung_Padang_Cianjur.jpg" alt="Gunung Padang" class="w-32 h-32 object-cover rounded-lg">
+                                <div>
+                                    <h4 class="text-xl font-bold text-amber-800">Situs Gunung Padang</h4>
+                                    <p class="text-xs text-gray-500 mb-2"><i class="fas fa-map-marker-alt"></i> Cianjur, Jawa Barat</p>
+                                    <p class="text-sm text-gray-700">Meski dikenal sebagai situs megalitik, ekskavasi di sini juga menemukan artefak yang mengindikasikan bahwa situs ini terus digunakan hingga masa perundagian.</p>
+                                </div>
+                            </div>
+                            <div class="bg-white p-5 rounded-xl shadow-md flex items-center gap-4">
+                                <div class="w-32 h-32 bg-gray-200 rounded-lg flex items-center justify-center text-5xl text-gray-400 shrink-0">
+                                    <i class="fas fa-map"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xl font-bold text-amber-800">Pulau Alor & Selayar</h4>
+                                    <p class="text-xs text-gray-500 mb-2"><i class="fas fa-map-marker-alt"></i> NTT & Sulawesi Selatan</p>
+                                    <p class="text-sm text-gray-700"><strong>Pulau Alor</strong> terkenal dengan penemuan ratusan Moko yang masih digunakan secara adat. <strong>Pulau Selayar</strong> adalah lokasi penemuan salah satu Nekara terbesar di Indonesia (Nekara Selayar).</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const splashScreen = document.getElementById('splash-screen');
+        const mainApp = document.getElementById('main-app');
+        const loadingBar = document.getElementById('loading-bar');
+        const loadingText = document.getElementById('loading-text');
+        const loadingContainer = document.getElementById('loading-container');
+        const btnMulai = document.getElementById('btn-mulai');
+        
+        // Sections
+        const sections = {
+            'tujuan': document.getElementById('content-tujuan'),
+            'materi': document.getElementById('content-materi'),
+            'bukti': document.getElementById('content-bukti'),
+            'tokoh': document.getElementById('content-tokoh')
+        };
+
+        // Navigation Buttons
+        const navBtns = {
+            'tujuan': document.getElementById('nav-tujuan'),
+            'materi': document.getElementById('nav-materi'),
+            'bukti': document.getElementById('nav-bukti'),
+            'tokoh': document.getElementById('nav-tokoh')
+        };
+
+        // Loading Simulation
+        let progress = 0;
+        const loadingInterval = setInterval(() => {
+            progress += Math.floor(Math.random() * 15) + 5;
+            if (progress >= 100) {
+                progress = 100;
+                clearInterval(loadingInterval);
+                finishLoading();
+            }
+            loadingBar.style.width = `${progress}%`;
+            loadingText.innerText = `Memuat... ${progress}%`;
+        }, 300);
+
+        function finishLoading() {
+            setTimeout(() => {
+                loadingContainer.classList.add('hidden');
+                btnMulai.classList.remove('hidden');
+                btnMulai.classList.add('fade-enter-active');
+            }, 500);
+        }
+
+        // Initialize Tone.js and sound effect
+        async function playSound() {
+            try {
+                await Tone.start();
+                // Create a simple majestic synth sound suitable for starting
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.1, decay: 0.2, sustain: 0.5, release: 1 }
+                }).toDestination();
+                
+                // Play a chord
+                synth.triggerAttackRelease(["C4", "E4", "G4"], "4n");
+            } catch (err) {
+                console.log("Audio play failed, possibly due to browser restrictions without direct user gesture.", err);
+            }
+        }
+
+        // Start Application
+        btnMulai.addEventListener('click', async () => {
+            // Play Sound Effect
+            await playSound();
+
+            // Transition Screens
+            splashScreen.classList.remove('active');
+            mainApp.classList.add('active');
+            mainApp.classList.add('fade-enter-active');
+        });
+
+        // Navigation Logic
+        function navigate(targetId) {
+            // Hide all sections
+            Object.values(sections).forEach(sec => {
+                sec.classList.add('hidden');
+                sec.classList.remove('flex', 'fade-enter-active');
+            });
+
+            // Reset nav buttons styling
+            Object.values(navBtns).forEach(btn => {
+                btn.classList.remove('bg-amber-700/50');
+                btn.classList.add('hover:bg-amber-600/50');
+            });
+
+            // Show target section
+            const targetSection = sections[targetId];
+            targetSection.classList.remove('hidden');
+            targetSection.classList.add('flex', 'fade-enter-active');
+
+            // Highlight active nav button
+            const activeBtn = navBtns[targetId];
+            activeBtn.classList.remove('hover:bg-amber-600/50');
+            activeBtn.classList.add('bg-amber-700/50');
+        }
+    </script>
+</body>
+</html>
